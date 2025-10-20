@@ -17,9 +17,10 @@ function htmlPartialsMiddleware() {
     configureServer(server) {
       // Add watcher for partials
       const headerPath = resolve(process.cwd(), 'src/common/header.html');
+      const metaPath = resolve(process.cwd(), 'src/common/meta.html');
       const footerPath = resolve(process.cwd(), 'src/common/footer.html');
-      
-      [headerPath, footerPath].forEach(path => {
+
+      [headerPath, metaPath, footerPath].forEach(path => {
         if (existsSync(path)) {
           server.watcher.add(path);
         }
