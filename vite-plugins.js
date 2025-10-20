@@ -1,66 +1,101 @@
-import { createHtmlPlugin } from 'vite-plugin-html';
+import { defineConfig } from 'vite';
 import { resolve } from 'path';
-import { readFileSync, existsSync, watchFile } from 'fs';
-import { dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync, existsSync } from 'fs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-// Cache for partials content
-let partialsCache = new Map();
-
-// Function to read partials with hot reload support
-function readPartial(partialPath) {
-  if (existsSync(partialPath)) {
-    const content = readFileSync(partialPath, 'utf-8');
-    partialsCache.set(partialPath, content);
-    return content;
+// Function to read partials
+function readPartial(path) {
+  if (existsSync(path)) {
+    return readFileSync(path, 'utf-8');
   }
   return '';
 }
 
-// Plugin to watch HTML partials for changes
-export function htmlPartialsPlugin() {
+// Middleware to handle HTML with partials
+function htmlPartialsMiddleware() {
   return {
-    name: 'html-partials-hot-reload',
+    name: 'html-partials-middleware',
     configureServer(server) {
-      // Watch common directory for changes
-      const commonDir = resolve(__dirname, 'src/common');
+      // Add watcher for partials
+      const headerPath = resolve(process.cwd(), 'src/common/header.html');
+      const footerPath = resolve(process.cwd(), 'src/common/footer.html');
       
-      // Watch header.html
-      const headerPath = resolve(commonDir, 'header.html');
-      if (existsSync(headerPath)) {
-        watchFile(headerPath, () => {
-          console.log('🔥 Header partial changed, reloading...');
+      [headerPath, footerPath].forEach(path => {
+        if (existsSync(path)) {
+          server.watcher.add(path);
+        }
+      });
+      
+      // Handle file changes
+      server.watcher.on('change', (file) => {
+        if (file.includes('src/common/')) {
+          console.log('🔥 HTML partial changed:', file);
           server.ws.send({
             type: 'full-reload'
           });
-        });
-      }
-      
-      // Watch footer.html
-      const footerPath = resolve(commonDir, 'footer.html');
-      if (existsSync(footerPath)) {
-        watchFile(footerPath, () => {
-          console.log('🔥 Footer partial changed, reloading...');
-          server.ws.send({
-            type: 'full-reload'
-          });
-        });
-      }
-    },
+        }
+      });
+
+      // Middleware to process HTML files
+      server.middlewares.use('/', (req, res, next) => {
+        if (req.url && req.url.endsWith('.html')) {
+          const filePath = resolve(server.config.root, req.url.slice(1));
+          
+          if (existsSync(filePath)) {
+            let html = readFileSync(filePath, 'utf-8');
+            
+            // Replace partials
+            const headerContent = readPartial(resolve(process.cwd(), 'src/common/header.html'));
+            const footerContent = readPartial(resolve(process.cwd(), 'src/common/footer.html'));
+            
+            html = html
+              .replace(/<%- header %>/g, headerContent)
+              .replace(/<%- footer %>/g, footerContent);
+            
+            res.setHeader('Content-Type', 'text/html');
+            res.end(html);
+            return;
+          }
+        }
+        next();
+      });
+    }
   };
 }
 
-// Main HTML plugin configuration
-export function createHtmlConfig() {
-  return createHtmlPlugin({
-    minify: false, // Disable minify in dev for better debugging
-    inject: {
-      data: {
-        header: readPartial(resolve(__dirname, 'src/common/header.html')),
-        footer: readPartial(resolve(__dirname, 'src/common/footer.html')),
+export default defineConfig({
+  plugins: [
+    htmlPartialsMiddleware(),
+  ],
+  server: {
+    watch: {
+      include: ['src/**/*'],
+      exclude: ['node_modules/**'],
+    },
+    hmr: {
+      overlay: true,
+      port: 24678,
+    },
+    open: true,
+    port: 5174,
+    host: true,
+    cors: true,
+  },
+  optimizeDeps: {
+    include: [],
+  },
+  css: {
+    devSourcemap: true,
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(process.cwd(), 'src/pages/index.html'),
       },
     },
-  });
-}
+    watch: {
+      include: 'src/**',
+      exclude: 'node_modules/**'
+    },
+  },
+  root: 'src/pages',
+});
