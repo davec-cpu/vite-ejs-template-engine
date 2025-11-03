@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <%- partials.meta %>
+        <link rel="stylesheet" href="/output.css">
+    </head>
+    <body>
+        <h1 class="text-center font-bold text-4xl">Article detail layout</h1>
+        <%- partials.header %>
+        <main>
+            <%- body %>  <!-- Nội dung page sẽ được inject -->
+        </main>
+
+        <%- include('../footer.html') %>
+        <script src="/scripts/main.js" type="module"></script>
+    </body>
+</html>

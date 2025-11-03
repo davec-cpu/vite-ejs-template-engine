@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <%- partials.meta %>
+        <link rel="stylesheet" href="/output.css">
+        <title><%- yield('title', 'Tiêu đề mặc định') %></title>
+        <meta name="description" content="<%- yield('description', 'Mô tả mặc định') %>">
+        <meta name="keywords" content="<%- yield('keywords', 'mặc định, từ khóa') %>">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <%- stack('styles') %>
+    </head>
+    <body>
+        <%- partials.header %>
+        <main>
+            <%- body %>  <!-- Nội dung page sẽ được inject -->
+        </main>
+        <%- partials.mostViewed %>
+        <%- partials.footer %>
+        <script src="/scripts/main.js" type="module"></script>
+        <%- stack('scripts') %>
+    </body>
+</html>

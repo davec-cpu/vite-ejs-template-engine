@@ -1,0 +1,11 @@
+<% layout = 'src/common/layouts/article-detail-layout.ejs' %>
+<% 
+// ⚡ Khai báo section bằng helper section()
+section('title', 'News Page of Hanoitime')
+section('description', 'Trang tin tức với hot reload')
+section('keywords', 'home, vite, ejs')
+
+push('scripts', '<script src="/scripts/news.js"></script>');
+%>
+
+<h1>Trang tin tuc</h1>

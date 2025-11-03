@@ -1,0 +1,28 @@
+<% 
+//Khai báo section bằng helper section()
+section('title', 'Home Page Hanoitime')
+section('description', 'Trang chủ DEMO')
+section('keywords', 'home, vite, ejs')
+
+//Đẩy style riêng của page vào stack 'styles'
+push('styles', `
+    <link href="https://fonts.googleapis.com/css2?family=Montagu+Slab:opsz,wght@16..144,100..700&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="preload" href="./static/libs/splidejs/css/splide.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="./static/libs/fancybox/fancybox.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+`)
+
+
+//Đẩy script riêng của page vào stack 'scripts'
+push('scripts', '<script src="/scripts/index.js"></script>');
+%>
+
+<main class="main-content">
+    <%- partials.mostViewed %>
+    <h1 class="bg-blue-100">Chào mừng đến với trang chủ</h1>
+    <p>Đây là nội dung trang chủ với hot reload được kích hoạt!</p>
+    <p class="text-yellow-500">Thời gian hiện tại: <span id="current-time"></span></p>
+    <a href="#" class="btn">Nhấn vào đây để test</a>
+    <p class="text-emerald-500"><small>💡 Tip: Thử thay đổi CSS, HTML hoặc JavaScript - trang sẽ tự động reload!</small></p>
+</main>
