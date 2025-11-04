@@ -54,7 +54,7 @@ export default function ViteEjsPlus(options = {}) {
       if(!existsSync(file)){
         resolvedPartials[key] = '';
         continue;
-      }
+      }      
       //Lấy ra thời gian chỉnh sửa cuối cùng của file
       const lastModified = fs.statSync(file).mtimeMs; 
       //const cached = partialCache.get(file);
@@ -66,8 +66,14 @@ export default function ViteEjsPlus(options = {}) {
       // }
 
       const content = readFileSync(file, 'utf8');
+
       resolvedPartials[key] = content;
       partialCache.set(file, { content, mtime: lastModified });
+    }
+
+    for(const key in resolvedPartials){
+      const rendered = ejs.render(resolvedPartials[key], {...data, partials: resolvedPartials});
+      resolvedPartials[key] = rendered;
     }
     return resolvedPartials;
   }
